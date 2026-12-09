@@ -47,6 +47,7 @@ the frozen-backend fallback mirror it for their toolchains.
 
 ### Fixed
 
+- The bundled agent skill's `start-backend.sh` starts the backend again instead of exiting silently when port 3900 is free, and defaults to its own checkout (#1)
 - Install documentation help now prints correctly on Windows consoles using legacy encodings (#1815) — thanks @dajiaohuang!
 - Saved transcriptions with missing or invalid timestamps now remain readable (#1799) — thanks @yunaremaia and @tvbht!
 - Copying a saved transcription now uses the shared clipboard helper and reports failed copies accurately (#1803) — thanks @tvbht!

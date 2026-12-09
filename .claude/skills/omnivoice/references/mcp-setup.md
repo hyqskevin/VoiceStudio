@@ -3,8 +3,8 @@
 ## Install
 
 ```bash
-# Pick any location. The scripts in this skill default to ~/VoiceStudio if
-# $OMNIVOICE_HOME is unset.
+# Pick any location. If $OMNIVOICE_HOME is unset, the scripts in this skill use
+# the checkout they ship in (<repo>/.claude/skills/omnivoice), else ~/VoiceStudio.
 export OMNIVOICE_HOME="${HOME}/VoiceStudio"
 
 git clone https://github.com/debpalash/VoiceStudio.git "$OMNIVOICE_HOME"

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Start the OmniVoice FastAPI backend on 127.0.0.1:3900, detached, idempotent.
-# Honors $OMNIVOICE_HOME (default ~/VoiceStudio).
+# Honors $OMNIVOICE_HOME. Default: the VoiceStudio checkout this skill ships in
+# (when run from <repo>/.claude/skills/omnivoice/scripts), else ~/VoiceStudio.
 #
 # Exit codes:
 #   0   success (already running, or freshly started + healthy within 60s)
@@ -11,7 +12,15 @@
 
 set -euo pipefail
 
-HOME_DIR="${OMNIVOICE_HOME:-$HOME/VoiceStudio}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CHECKOUT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+if [ -n "${OMNIVOICE_HOME:-}" ]; then
+  HOME_DIR="$OMNIVOICE_HOME"
+elif [ -f "$CHECKOUT/backend/main.py" ]; then
+  HOME_DIR="$CHECKOUT"
+else
+  HOME_DIR="$HOME/VoiceStudio"
+fi
 URL="${OMNIVOICE_API_URL:-http://127.0.0.1:3900}"
 LOG="$HOME_DIR/backend.log"
 
@@ -29,7 +38,9 @@ if curl -sf --max-time 2 "$URL/health" >/dev/null 2>&1; then
 fi
 
 # Port held by something else? Identify it before refusing.
-BIND_PID="$(lsof -nP -iTCP:3900 -sTCP:LISTEN -t 2>/dev/null | head -1)"
+# `|| true`: lsof exits 1 when NOTHING listens — the normal case. Under
+# `set -euo pipefail` that status would abort the script silently (exit 1, no output).
+BIND_PID="$(lsof -nP -iTCP:3900 -sTCP:LISTEN -t 2>/dev/null | head -1 || true)"
 if [ -n "$BIND_PID" ]; then
   BIND_CMD="$(ps -o command= -p "$BIND_PID" 2>/dev/null || echo "?")"
   echo "port 3900 held by PID $BIND_PID but /health not responding — investigate before starting" >&2
