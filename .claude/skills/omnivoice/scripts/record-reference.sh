@@ -94,7 +94,8 @@ LEVELS=$(ffmpeg -hide_banner -i "$RAW" -af "volumedetect" -f null - 2>&1)
 echo "raw levels:"
 echo "$LEVELS" | grep -E "mean_volume|max_volume" | sed 's/^/  /'
 
-MEAN=$(echo "$LEVELS" | grep -oE "mean_volume:[[:space:]]*-?[0-9.]+" | grep -oE "\-?[0-9.]+$" | head -1)
+# `|| true`: a no-match grep must reach the explicit error below, not abort silently under pipefail.
+MEAN=$(echo "$LEVELS" | grep -oE "mean_volume:[[:space:]]*-?[0-9.]+" | grep -oE "\-?[0-9.]+$" | head -1 || true)
 if [ -z "$MEAN" ]; then
   echo "✗ could not parse audio levels — ffmpeg may have failed to record" >&2
   exit 3
